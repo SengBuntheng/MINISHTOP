@@ -1,0 +1,21 @@
+{% extends "layout.html" %}
+{% from "macros.html" import add_to_cart, money, photo %}
+{% block title %}{{ product.name }} · MiniShop{% endblock %}
+{% block content %}
+  <a class="back-link" href="{{ url_for('public.home') }}">← All products</a>
+  <div class="detail">
+    {{ photo(product, true) }}
+    <section>
+      {% if product.brand %}<span class="maker">{{ product.brand }}</span>{% endif %}
+      <h1>{{ product.name }}</h1>
+      <p class="description muted">{{ product.description or product.short_description }}</p>
+      <div class="purchase">
+        <div class="product-title">
+          <strong class="detail-price">{{ money(product.price) }}</strong>
+          {% if product.stock > 0 %}<span class="availability">{{ product.stock }} in stock</span>{% endif %}
+        </div>
+        {{ add_to_cart(product, form_token, true) }}
+      </div>
+    </section>
+  </div>
+{% endblock %}

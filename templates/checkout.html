@@ -1,0 +1,76 @@
+{% extends "layout.html" %}
+{% from "macros.html" import money, token, photo %}
+{% block title %}Order details · MiniShop{% endblock %}
+{% block content %}
+  <div class="order-page">
+    <a class="back-link" href="{{ url_for('public.cart') }}">← Back to cart</a>
+    <h1>Order details</h1>
+    <form method="post" class="order-review">
+      {{ token(form_token) }}
+      <input type="hidden" name="checkout_key" value="{{ session.checkout_key }}">
+      <div class="order-info">
+        <section class="panel">
+          <div class="order-heading">
+            <h2>Your items <span>({{ cart_count }})</span></h2>
+            <a href="{{ url_for('public.cart') }}">Edit cart</a>
+          </div>
+          <ul class="order-lines">
+            {% for line in lines %}
+              <li>
+                {{ photo(line.product, loop.first) }}
+                <div>
+                  <strong>{{ line.product.name }}</strong>
+                  <p class="muted">{{ money(line.unit_price) }} each · Qty {{ line.quantity }}</p>
+                </div>
+                <strong>{{ money(line.subtotal) }}</strong>
+              </li>
+            {% endfor %}
+          </ul>
+        </section>
+        <section class="panel fields">
+          <h2>Contact details</h2>
+          <label>Full name
+            <input name="name" value="{{ form.name }}" maxlength="120" autocomplete="name" required>
+          </label>
+          <div class="field-pair">
+            <label>Email
+              <input name="email" type="email" value="{{ form.email }}" maxlength="120" autocomplete="email" required>
+            </label>
+            <label>Phone
+              <input name="phone" type="tel" value="{{ form.phone }}" maxlength="40" autocomplete="tel" required>
+            </label>
+          </div>
+          <h2>Delivery</h2>
+          <label>Delivery address
+            <textarea name="address" rows="2" maxlength="500" autocomplete="street-address" required>{{ form.address }}</textarea>
+          </label>
+          <label>Delivery notes <span class="muted">(optional)</span>
+            <textarea name="notes" rows="2" maxlength="500">{{ form.notes }}</textarea>
+          </label>
+        </section>
+      </div>
+      <aside class="panel order-bill">
+        <h2>Order summary</h2>
+        <dl>
+          <div><dt>Subtotal</dt><dd>{{ money(total) }}</dd></div>
+          <div><dt>Delivery</dt><dd class="visible">Free</dd></div>
+          <div class="summary-total"><dt>Total <small>USD</small></dt><dd><strong>{{ money(total) }}</strong></dd></div>
+        </dl>
+        {% set demo = request.form.get('payment_method') == 'khqr_demo' %}
+        <fieldset class="payment">
+          <legend>Payment method</legend>
+          <label>
+            <input type="radio" name="payment_method" value="offline" {% if not demo %}checked{% endif %}>
+            No online payment
+          </label>
+          <label>
+            <input type="radio" name="payment_method" value="khqr_demo" {% if demo %}checked{% endif %}>
+            KHQR
+          </label>
+          <p class="payment-summary">Simulated checkout. No money will be transferred.</p>
+        </fieldset>
+        <button type="submit">Place order · {{ money(total) }}</button>
+      </aside>
+    </form>
+  </div>
+{% endblock %}

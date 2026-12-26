@@ -1,0 +1,44 @@
+{% macro token(value) -%}
+  <input type="hidden" name="form_token" value="{{ value }}">
+{%- endmacro %}
+
+{% macro money(value) -%}${{ '%.2f'|format(value) }}{%- endmacro %}
+
+{% macro icon(name) -%}
+  {% set paths = {
+    'search':'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6',
+    'user':'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21a8 7 0 0 1 16 0',
+    'cart':'M2 3h3l3 12h11l3-9H6M10 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0M20 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0',
+    'check':'M5 12l5 5L20 6'
+  } %}
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+       stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ paths[name] }}"/></svg>
+{%- endmacro %}
+
+{% macro photo(product, eager=false) -%}
+  <span class="photo">
+  <span class="monogram" aria-hidden="true"></span>
+  {% if product.image_url %}
+    <img class="product-photo" src="{{ product.image_url }}" alt="{{ product.name }}"
+         {% if not eager %}loading="lazy"{% endif %} referrerpolicy="no-referrer">
+  {% endif %}
+  </span>
+{%- endmacro %}
+
+{% macro add_to_cart(product, form_token, show_quantity=false) -%}
+  {% if product.stock > 0 %}
+    <form class="actions" method="post" action="{{ url_for('public.cart_add', product_id=product.id) }}">
+      {{ token(form_token) }}
+      {% if show_quantity %}
+        <label for="quantity">Quantity</label>
+        <input class="quantity" id="quantity" name="quantity" type="number" min="1"
+               max="{{ product.stock }}" value="1" required>
+      {% else %}
+        <input type="hidden" name="quantity" value="1">
+      {% endif %}
+      <button>{{ icon('cart') }} Add to Cart</button>
+    </form>
+  {% else %}
+    <span class="muted">Out of stock</span>
+  {% endif %}
+{%- endmacro %}

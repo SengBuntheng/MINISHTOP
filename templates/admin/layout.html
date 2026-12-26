@@ -1,0 +1,15 @@
+{% extends "layout.html" %}
+{% from "macros.html" import token %}
+{% block title %}Admin · MiniShop{% endblock %}
+{% block content %}
+  <div class="admin-bar">
+    <a href="{{ url_for('admin.products') }}">Manage products</a>
+    {% if session.admin_id %}
+      <form method="post" action="{{ url_for('admin.logout') }}">
+        {{ token(form_token) }}
+        <button class="link-button">Sign out</button>
+      </form>
+    {% endif %}
+  </div>
+  {% block admin_content %}{% endblock %}
+{% endblock %}

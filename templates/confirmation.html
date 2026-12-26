@@ -1,0 +1,25 @@
+{% extends "layout.html" %}
+{% from "macros.html" import money, icon %}
+{% block title %}Order confirmed · MiniShop{% endblock %}
+{% block content %}
+  <section class="panel receipt">
+    <div class="success-mark">{{ icon('check') }}</div>
+    <h1>Order confirmed</h1>
+    <dl>
+      <div><dt>Order ID</dt><dd>{{ order.code }}</dd></div>
+      <div><dt>Total</dt><dd>{{ money(order.total_amount) }}</dd></div>
+      {% if order.khqr_demo %}
+        <div><dt>Payment</dt><dd>KHQR</dd></div>
+      {% endif %}
+    </dl>
+    {% if order.khqr_demo %}
+      <p class="notice">Payment simulated. No money was transferred.</p>
+    {% endif %}
+    <div class="actions">
+      <a class="button" href="{{ url_for('public.home') }}">Continue shopping</a>
+      {% if session.admin_id %}
+        <a href="{{ url_for('admin.products') }}">Back to products</a>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

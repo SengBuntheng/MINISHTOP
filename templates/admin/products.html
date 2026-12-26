@@ -1,0 +1,43 @@
+{% extends "admin/layout.html" %}
+{% from "macros.html" import add_to_cart, money, token, photo %}
+{% block admin_content %}
+  <div class="catalog-heading">
+    <h1>Products</h1>
+    <a class="button" href="{{ url_for('admin.product_form') }}">Add product</a>
+  </div>
+  <div class="panel table-wrap">
+    <table>
+      <thead><tr><th scope="col">Product</th><th scope="col">Price</th><th scope="col">Stock</th>
+        <th scope="col">Visibility</th><th scope="col">Actions</th></tr></thead>
+      <tbody>
+        {% for product in products %}
+          <tr>
+            <th scope="row">
+              {{ photo(product) }}
+              {% if product.is_active %}
+                <a href="{{ url_for('public.detail', product_id=product.id) }}">{{ product.name }}</a>
+              {% else %}
+                {{ product.name }}
+              {% endif %}
+            </th>
+            <td data-label="Price">{{ money(product.price) }}</td>
+            <td data-label="Stock">{{ product.stock }}</td>
+            <td><span class="{{ 'visible' if product.is_active else 'muted' }}">{{ 'Visible' if product.is_active else 'Hidden' }}</span></td>
+            <td><div class="actions">
+              <a href="{{ url_for('admin.product_form', product_id=product.id) }}">Edit</a>
+              <form method="post" action="{{ url_for('admin.product_toggle', product_id=product.id) }}">
+                {{ token(form_token) }}
+                <button class="secondary">{{ 'Hide' if product.is_active else 'Show' }}</button>
+              </form>
+              {% if product.is_active %}
+                {{ add_to_cart(product, form_token) }}
+              {% endif %}
+            </div></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5">No products yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

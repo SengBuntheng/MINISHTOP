@@ -1,0 +1,54 @@
+{% extends "layout.html" %}
+{% from "macros.html" import money, photo, add_to_cart %}
+{% block content %}
+  <div class="catalog-heading">
+    <h1>{{ 'Search results' if search else 'Our collection' }}</h1>
+    <span class="muted" aria-live="polite">{{ products|length }} {{ 'product' if products|length == 1 else 'products' }}</span>
+  </div>
+  <div class="tools">
+    <nav class="categories" aria-label="Categories">
+      <a href="{{ url_for('public.home', q=search, sort=sort) }}" {% if not category %}aria-current="page"{% endif %}>All products</a>
+      {% for item in categories %}
+        <a href="{{ url_for('public.home', category=item.slug, q=search, sort=sort) }}"
+           {% if category == item.slug %}aria-current="page"{% endif %}>{{ item.name }}</a>
+      {% endfor %}
+    </nav>
+    <form class="sort">
+      <input type="hidden" name="q" value="{{ search }}">
+      <input type="hidden" name="category" value="{{ category }}">
+      <label>Sort by
+        <select name="sort">
+          {% for value, label in [('featured','Featured'),('new','Newest'),('low','Price: low to high'),('high','Price: high to low')] %}
+            <option value="{{ value }}" {% if sort == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <noscript><button>Apply</button></noscript>
+    </form>
+  </div>
+  <div class="catalog">
+    {% for product in products %}
+      {% set detail = url_for('public.detail', product_id=product.id) %}
+      <article class="product-card">
+        <a class="photo-link" tabindex="-1" aria-hidden="true" href="{{ detail }}">{{ photo(product, loop.index <= 4) }}</a>
+        <div class="card-body">
+          {% if product.brand %}<span class="maker">{{ product.brand }}</span>{% endif %}
+          <div class="product-title">
+            <h2><a href="{{ detail }}">{{ product.name }}</a></h2>
+            <strong class="price">{{ money(product.price) }}</strong>
+          </div>
+          <p class="muted description">{{ product.short_description or product.description|truncate(140) }}</p>
+          <div class="card-actions">
+            <a href="{{ detail }}" aria-label="View Detail for {{ product.name }}">View Detail <span aria-hidden="true">↗</span></a>
+            {{ add_to_cart(product, form_token) }}
+          </div>
+        </div>
+      </article>
+    {% else %}
+      <div class="empty">
+        <h2>{{ 'No matching products' if category or search else 'No products available' }}</h2>
+        {% if category or search %}<a class="button" href="{{ url_for('public.home') }}">Clear filters</a>{% endif %}
+      </div>
+    {% endfor %}
+  </div>
+{% endblock %}

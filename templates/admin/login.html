@@ -1,0 +1,15 @@
+{% extends "layout.html" %}
+{% from "macros.html" import token %}
+{% block title %}Admin sign in · MiniShop{% endblock %}
+{% block content %}
+  <form class="panel fields form-narrow" method="post">
+    {{ token(form_token) }}
+    <h1>Admin sign in</h1>
+    <label>Username <input name="username" autocomplete="username" maxlength="80" required></label>
+    <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+    <button>Sign in</button>
+    {% if not session.customer_id %}
+      <a href="{{ url_for('public.login') }}">Customer sign in</a>
+    {% endif %}
+  </form>
+{% endblock %}

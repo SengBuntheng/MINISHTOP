@@ -1,0 +1,32 @@
+{% extends "layout.html" %}
+{% from "macros.html" import token %}
+{% set heading = 'Create account' if registering else 'Customer sign in' %}
+{% block title %}{{ heading }} · MiniShop{% endblock %}
+{% block content %}
+  <form class="panel fields form-narrow" method="post">
+    {{ token(form_token) }}
+    <h1>{{ heading }}</h1>
+    {% if registering %}
+      <label>Full name
+        <input name="name" autocomplete="name" value="{{ request.form.get('name', '') }}" maxlength="120" required>
+      </label>
+    {% endif %}
+    <label>Email
+      <input name="email" type="email" autocomplete="username" value="{{ request.form.get('email', '') }}" maxlength="120" required>
+    </label>
+    <label>Password
+      <input name="password" type="password" autocomplete="{{ 'new-password' if registering else 'current-password' }}"
+             minlength="8" maxlength="128" required>
+    </label>
+    {% if registering %}
+      <p class="muted">Use at least 8 characters.</p>
+      <button>Create account</button>
+      <a href="{{ url_for('public.login') }}">Already registered? Sign in</a>
+    {% else %}
+      <button>Sign in</button>
+      <a href="{{ url_for('public.register') }}">Create an account</a>
+      <a href="{{ url_for('admin.login') }}">Admin sign in</a>
+    {% endif %}
+    <a href="{{ url_for('public.checkout' if cart_count else 'public.home') }}">Continue as guest</a>
+  </form>
+{% endblock %}
